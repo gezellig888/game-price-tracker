@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>游戏比价</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, "Microsoft YaHei", sans-serif;
+            background: #f5f0f0;
+            padding: 12px;
+            max-width: 520px;
+            margin: 0 auto;
+            padding-bottom: 30px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 14px 0 8px 0;
+        }
+        .header h1 {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #2c2c2c;
+        }
+        .header h1 span {
+            color: #ff6b8a;
+        }
+        .header .sub {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .color-bar {
+            background: white;
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        .color-bar .label {
+            font-size: 13px;
+            color: #888;
+            font-weight: 600;
+        }
+        .color-bar input[type="color"] {
+            width: 36px;
+            height: 36px;
+            border: 2px solid #e0e0e0;
+            border-radius: 50%;
+            cursor: pointer;
+            padding: 2px;
+            background: white;
+        }
+        .color-bar input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        .color-bar input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 50%;
+        }
+        .color-bar .presets {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        .color-bar .presets .dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: 0.2s;
+        }
+        .color-bar .presets .dot.active {
+            border-color: #333;
+        }
+
+        .add-form {
+            background: white;
+            border-radius: 16px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+        .add-form .form-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+        .add-form .form-row input,
+        .add-form .form-row select {
+            flex: 1;
+            min-width: 60px;
+            padding: 8px 10px;
+            border: 1.5px solid #e8e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #faf8f8;
+        }
+        .add-form .form-row input:focus,
+        .add-form .form-row select:focus {
+            outline: none;
+            border-color: #ff6b8a;
+        }
+        .add-form .form-row .img-preview {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #f0ecec;
+            flex-shrink: 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #bbb;
+            border: 1.5px dashed #ddd;
+            cursor: pointer;
+        }
+        .add-form .form-row .img-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .add-form .form-row input[type="file"] {
+            display: none;
+        }
+        .add-form .btn-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .add-form .btn-row button {
+            flex: 1;
+            padding: 9px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            color: white;
+            transition: 0.2s;
+        }
+        .add-form .btn-row .btn-add {
+            background: linear-gradient(135deg, #ff6b8a, #ff8a9e);
+        }
+        .add-form .btn-row .btn-add:active {
+            transform: scale(0.97);
+        }
+        .add-form .btn-row .btn-batch {
+            background: linear-gradient(135deg, #5bc0de, #46b8da);
+            flex: 0.7;
+        }
+        .add-form .btn-row .btn-batch:active {
+            transform: scale(0.97);
+        }
+        .add-form .edit-badge {
+            font-size: 12px;
+            color: #ff6b8a;
+            font-weight: 600;
+            margin-left: 6px;
+            display: none;
+        }
+        .add-form .edit-badge.show {
+            display: inline;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            max-width: 420px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal h3 {
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+        .modal textarea {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+        }
+        .modal textarea:focus {
+            outline: none;
+            border-color: #5bc0de;
+        }
+        .modal .modal-hint {
+            font-size: 12px;
+            color: #999;
+            margin: 4px 0 10px 0;
+        }
+        .modal .modal-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .modal .modal-btns button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .modal .modal-btns .btn-confirm {
+            background: #5bc0de;
+            color: white;
+        }
+        .modal .modal-btns .btn-cancel {
+            background: #f0ecec;
+            color: #666;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 12px;
+            padding: 5px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        .filter-bar .filter-btn {
+            flex: 1;
+            padding: 7px 0;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            background: transparent;
+            color: #999;
+        }
+        .filter-bar .filter-btn.active {
+            background: #ff6b8a;
+            color: white;
+        }
+        .filter-bar .filter-btn:active {
+            transform: scale(0.96);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .toolbar .left {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+        .toolbar .left .cur-btn {
+            padding: 4px 10px;
+            border: 1.5px solid #e0d8d8;
+            border-radius: 8px;
+            background: white;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #888;
+        }
+        .toolbar .left .cur-btn.active {
+            border-color: #ff6b8a;
+            background: #fff0f3;
+            color: #ff6b8a;
+        }
+        .toolbar select {
+            padding: 4px 8px;
+            border: 1.5px solid #e0d8d8;
+            border-radius: 8px;
+            font-size: 12px;
+            background: white;
+            color: #555;
+            min-width: 100px;
+        }
+        .toolbar .count {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .game-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .game-card {
+            background: white;
+            border-radius: 14px;
+            padding: 10px 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-left: 4px solid #ff6b8a;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .game-card.purchased {
+            opacity: 0.5;
+            filter: grayscale(0.6);
+            border-left-color: #bbb !important;
+        }
+        .game-card.purchased .price-low {
+            color: #999 !important;
+        }
+        .game-card.purchased .price-buy {
+            color: #999 !important;
+        }
+        .game-card.purchased .name {
+            color: #888;
+        }
+
+        .game-card .left {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-left: 12px;
+            min-width: 0;
+            pointer-events: none;
+        }
+        .game-card .cover {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            flex-shrink: 0;
+            background: #f0ecec;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #bbb;
+            border: 1px solid #eee;
+        }
+        .game-card .cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .game-card .info {
+            min-width: 0;
+        }
+        .game-card .info .name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #2c2c2c;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .game-card .info .meta {
+            font-size: 11px;
+            color: #bbb;
+        }
+
+        .game-card .right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .game-card .right .prices {
+            text-align: right;
+        }
+        .game-card .right .price-buy {
+            font-size: 18px;
+            font-weight: 800;
+            color: #2ecc71;
+            line-height: 1.2;
+        }
+        .game-card .right .price-buy .sym {
+            font-size: 13px;
+        }
+        .game-card .right .price-low {
+            font-size: 13px;
+            font-weight: 600;
+            color: #ff6b8a;
+            line-height: 1.2;
+        }
+        .game-card .right .price-low .sym {
+            font-size: 11px;
+        }
+
+        .game-card .check-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: #ffd4de;
+            border: 2px solid #ff6b8a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            flex-shrink: 0;
+            font-size: 16px;
+            color: white;
+            user-select: none;
+            pointer-events: auto;
+            position: relative;
+            z-index: 10;
+        }
+        .game-card .check-box:active {
+            transform: scale(0.9);
+        }
+        .game-card .check-box.checked {
+            background: #ff6b8a;
+            border-color: #ff6b8a;
+        }
+        .game-card .check-box.checked::after {
+            content: "✓";
+            font-weight: 700;
+        }
+
+        .game-card .del-btn {
+            background: none;
+            border: none;
+            color: #ddd;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 0 4px;
+            pointer-events: auto;
+            position: relative;
+            z-index: 10;
+        }
+        .game-card .del-btn:hover {
+            color: #ff6b8a;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 14px;
+            color: #ccc;
+        }
+        .empty-state .icon {
+            font-size: 40px;
+            margin-bottom: 6px;
+        }
+
+        @media (max-width: 400px) {
+            .game-card .left {
+                padding-left: 6px;
+                gap: 6px;
+            }
+            .game-card .right {
+                gap: 4px;
+            }
+            .game-card .cover {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+            .game-card .info .name {
+                font-size: 13px;
+            }
+            .game-card .right .price-buy {
+                font-size: 15px;
+            }
+            .game-card .right .price-low {
+                font-size: 12px;
+            }
+            .game-card .check-box {
+                width: 26px;
+                height: 26px;
+                font-size: 14px;
+                border-radius: 6px;
+            }
+            .add-form .form-row input {
+                font-size: 13px;
+                padding: 7px 8px;
+            }
+            .filter-bar .filter-btn {
+                font-size: 12px;
+                padding: 5px 0;
+            }
+            .toolbar select {
+                min-width: 70px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🎮 游戏<span>比价</span></h1>
+        <div class="sub">左右对比 · 史低价 · 购入价</div>
+    </div>
+
+    <div class="color-bar">
+        <span class="label">🎨</span>
+        <input type="color" id="themeColor" value="#ff6b8a" oninput="setColor(this.value)">
+        <div class="presets" id="presets">
+            <div class="dot active" style="background:#ff6b8a;" data-color="#ff6b8a"></div>
+            <div class="dot" style="background:#4a7cf7;" data-color="#4a7cf7"></div>
+            <div class="dot" style="background:#2ecc71;" data-color="#2ecc71"></div>
+            <div class="dot" style="background:#f39c12;" data-color="#f39c12"></div>
+            <div class="dot" style="background:#9b59b6;" data-color="#9b59b6"></div>
+            <div class="dot" style="background:#1abc9c;" data-color="#1abc9c"></div>
+            <div class="dot" style="background:#e74c3c;" data-color="#e74c3c"></div>
+        </div>
+    </div>
+
+    <div class="add-form" id="addForm">
+        <div class="form-row">
+            <input type="text" id="inputName" placeholder="游戏名 *" style="flex:2;">
+            <input type="number" id="inputLow" placeholder="史低 *" style="flex:1;" step="0.01">
+            <select id="inputCur" style="flex:0.7;">
+                <option value="CNY">¥</option>
+                <option value="JPY">日元</option>
+                <option value="HKD">港币</option>
+                <option value="USD">$</option>
+            </select>
+        </div>
+        <div class="form-row">
+            <input type="number" id="inputBuy" placeholder="购入价" style="flex:1;" step="0.01">
+            <input type="text" id="inputPlatform" placeholder="平台" style="flex:1.5;">
+            <div class="img-preview" id="imgPreview" onclick="document.getElementById('inputImage').click()">📷</div>
+            <input type="file" id="inputImage" accept="image/*">
+        </div>
+        <div class="btn-row">
+            <button class="btn-add" id="addBtn" onclick="addGame()">＋ 添加</button>
+            <button class="btn-batch" onclick="openBatch()">📋 批量</button>
+            <span class="edit-badge" id="editBadge">✏️ 编辑中</span>
+        </div>
+    </div>
+
+    <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">全部</button>
+        <button class="filter-btn" data-filter="unpurchased" onclick="setFilter('unpurchased')">未购买</button>
+        <button class="filter-btn" data-filter="purchased" onclick="setFilter('purchased')">已购买</button>
+    </div>
+
+    <div class="toolbar">
+        <div class="left">
+            <button class="cur-btn active" data-cur="CNY" onclick="setCur('CNY')">¥</button>
+            <button class="cur-btn" data-cur="JPY" onclick="setCur('JPY')">日</button>
+            <button class="cur-btn" data-cur="HKD" onclick="setCur('HKD')">港</button>
+            <button class="cur-btn" data-cur="USD" onclick="setCur('USD')">$</button>
+        </div>
+        <div>
+            <select id="sortSelect" onchange="render()">
+                <option value="add">添加顺序</option>
+                <option value="alpha">字母 A→Z</option>
+                <option value="low">史低 低→高</option>
+                <option value="buy">购入 低→高</option>
+            </select>
+            <span class="count" id="countDisplay">0 款</span>
+        </div>
+    </div>
+
+    <div class="game-list" id="gameList">
+        <div class="empty-state"><div class="icon">📭</div><p>还没有游戏，在上方添加吧</p></div>
+    </div>
+
+    <!-- 批量导入弹窗 -->
+    <div class="modal-overlay" id="batchModal" onclick="if(event.target===this)closeBatch()">
+        <div class="modal">
+            <h3>📋 批量导入</h3>
+            <p class="modal-hint">每行：游戏名, 史低, 购入价(可选), 平台(可选)</p>
+            <textarea id="batchInput" placeholder="塞尔达传说, 280, 250, Switch"></textarea>
+            <div class="modal-btns">
+                <button class="btn-cancel" onclick="closeBatch()">取消</button>
+                <button class="btn-confirm" onclick="batchImport()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  数据
+        // ============================================================
+        var games = [];
+        var cur = 'CNY';
+        var color = '#ff6b8a';
+        var filter = 'all';
+        var editId = null;
+
+        var RATES = { CNY: 1, JPY: 20.5, HKD: 1.07, USD: 0.14 };
+        var SYMS = { CNY: '¥', JPY: '¥', HKD: 'HK$', USD: '$' };
+
+        function loadData() {
+            try {
+                var d = localStorage.getItem('gameData');
+                if (d) {
+                    games = JSON.parse(d);
+                    for (var i = 0; i < games.length; i++) {
+                        games[i].purchased = !!games[i].purchased;
+                    }
+                }
+                var c = localStorage.getItem('themeColor');
+                if (c) { color = c;
+                    document.getElementById('themeColor').value = c; }
+            } catch (e) { games = []; }
+            applyColor(color);
+        }
+
+        function saveData() {
+            localStorage.setItem('gameData', JSON.stringify(games));
+            localStorage.setItem('themeColor', color);
+        }
+
+        // ----- 颜色 -----
+        function applyColor(c) {
+            color = c;
+            // 卡片左边框
+            var cards = document.querySelectorAll('.game-card:not(.purchased)');
+            for (var i = 0; i < cards.length; i++) cards[i].style.borderLeftColor = c;
+            // 史低价格
+            var prices = document.querySelectorAll('.price-low:not(.purchased .price-low)');
+            for (var i = 0; i < prices.length; i++) prices[i].style.color = c;
+            // 货币按钮
+            var curBtns = document.querySelectorAll('.cur-btn.active');
+            for (var i = 0; i < curBtns.length; i++) {
+                curBtns[i].style.borderColor = c;
+                curBtns[i].style.color = c;
+                curBtns[i].style.background = c + '20';
+            }
+            // 添加按钮
+            var addBtns = document.querySelectorAll('.btn-add');
+            for (var i = 0; i < addBtns.length; i++) {
+                addBtns[i].style.background = 'linear-gradient(135deg,' + c + ',' + c + 'dd)';
+            }
+            // ★ 勾选框 - 未选中时边框和背景跟随颜色
+            var boxes = document.querySelectorAll('.check-box:not(.checked)');
+            for (var i = 0; i < boxes.length; i++) {
+                boxes[i].style.borderColor = c;
+                boxes[i].style.background = c + '33'; // 半透明版本
+            }
+            // ★ 勾选框 - 已选中时背景和边框用主色
+            var checkedBoxes = document.querySelectorAll('.check-box.checked');
+            for (var i = 0; i < checkedBoxes.length; i++) {
+                checkedBoxes[i].style.borderColor = c;
+                checkedBoxes[i].style.background = c;
+            }
+            document.getElementById('editBadge').style.color = c;
+            var filterBtns = document.querySelectorAll('.filter-btn.active');
+            for (var i = 0; i < filterBtns.length; i++) filterBtns[i].style.background = c;
+            var dots = document.querySelectorAll('.dot');
+            for (var i = 0; i < dots.length; i++) {
+                dots[i].classList.toggle('active', dots[i].dataset.color === c);
+            }
+        }
+
+        function setColor(c) {
+            document.getElementById('themeColor').value = c;
+            applyColor(c);
+        }
+        var dots = document.querySelectorAll('.dot');
+        for (var i = 0; i < dots.length; i++) {
+            dots[i].onclick = function() { setColor(this.dataset.color); };
+        }
+
+        // ----- 货币 -----
+        function convertPrice(p, from, to) {
+            if (from === to) return p;
+            return (p / RATES[from]) * RATES[to];
+        }
+
+        function formatPrice(p, c) {
+            var s = SYMS[c] || '¥';
+            return c === 'JPY' ? s + Math.round(p) : s + p.toFixed(2);
+        }
+
+        function setCur(c) {
+            cur = c;
+            var btns = document.querySelectorAll('.cur-btn');
+            for (var i = 0; i < btns.length; i++) {
+                var b = btns[i];
+                b.classList.toggle('active', b.dataset.cur === c);
+                if (b.classList.contains('active')) {
+                    b.style.borderColor = color;
+                    b.style.color = color;
+                    b.style.background = color + '20';
+                } else {
+                    b.style.borderColor = '#e0d8d8';
+                    b.style.color = '#888';
+                    b.style.background = 'white';
+                }
+            }
+            render();
+        }
+
+        // ----- 筛选 -----
+        function setFilter(f) {
+            filter = f;
+            var btns = document.querySelectorAll('.filter-btn');
+            for (var i = 0; i < btns.length; i++) {
+                var b = btns[i];
+                b.classList.toggle('active', b.dataset.filter === f);
+                b.style.background = b.classList.contains('active') ? color : 'transparent';
+                b.style.color = b.classList.contains('active') ? 'white' : '#999';
+            }
+            render();
+        }
+
+        // ============================================================
+        //  核心：获取列表
+        // ============================================================
+        function getGameList() {
+            var list = [];
+            for (var i = 0; i < games.length; i++) list.push(games[i]);
+
+            if (filter === 'purchased') {
+                var tmp = [];
+                for (var i = 0; i < list.length; i++) {
+                    if (list[i].purchased) tmp.push(list[i]);
+                }
+                list = tmp;
+            } else if (filter === 'unpurchased') {
+                var tmp = [];
+                for (var i = 0; i < list.length; i++) {
+                    if (!list[i].purchased) tmp.push(list[i]);
+                }
+                list = tmp;
+            }
+
+            var type = document.getElementById('sortSelect').value;
+
+            if (type === 'alpha') {
+                list.sort(function(a, b) {
+                    return a.name.localeCompare(b.name, 'zh');
+                });
+            } else if (type === 'low') {
+                list.sort(function(a, b) {
+                    var pa = convertPrice(a.lowPrice, a.cur, cur);
+                    var pb = convertPrice(b.lowPrice, b.cur, cur);
+                    return pa - pb;
+                });
+            } else if (type === 'buy') {
+                list.sort(function(a, b) {
+                    var ba = a.buyPrice ? convertPrice(a.buyPrice, a.cur, cur) : 999999999;
+                    var bb = b.buyPrice ? convertPrice(b.buyPrice, b.cur, cur) : 999999999;
+                    return ba - bb;
+                });
+            } else {
+                list.sort(function(a, b) {
+                    return (a.id || 0) - (b.id || 0);
+                });
+            }
+
+            var bought = [];
+            var notBought = [];
+            for (var i = 0; i < list.length; i++) {
+                if (list[i].purchased) bought.push(list[i]);
+                else notBought.push(list[i]);
+            }
+            return notBought.concat(bought);
+        }
+
+        // ============================================================
+        //  渲染
+        // ============================================================
+        function render() {
+            var list = getGameList();
+            var el = document.getElementById('gameList');
+            document.getElementById('countDisplay').textContent = games.length + ' 款';
+
+            if (list.length === 0) {
+                var msg = '还没有游戏';
+                if (filter === 'purchased') msg = '还没有已购买的游戏';
+                if (filter === 'unpurchased') msg = '全部已购买 🎉';
+                el.innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>' + msg + '</p></div>';
+                return;
+            }
+
+            var html = '';
+            for (var i = 0; i < list.length; i++) {
+                var g = list[i];
+                var isBought = !!g.purchased;
+
+                var lowNum = convertPrice(g.lowPrice, g.cur, cur);
+                var lowStr = formatPrice(lowNum, cur);
+
+                var buyStr = '--';
+                if (g.buyPrice && g.buyPrice > 0) {
+                    var buyNum = convertPrice(g.buyPrice, g.cur, cur);
+                    buyStr = formatPrice(buyNum, cur);
+                }
+
+                var imgHtml = g.image ? '<img src="' + g.image + '">' : '🎮';
+                var borderColor = isBought ? '#bbb' : color;
+                var priceColor = isBought ? '#999' : color;
+                var name = g.name || '';
+                var platform = g.platform || '';
+
+                // ★ 勾选框颜色跟随主题
+                var boxBg = isBought ? color : (color + '33');
+                var boxBorder = color;
+
+                html += '<div class="game-card ' + (isBought ? 'purchased' : '') + '" style="border-left-color:' + borderColor + '" onclick="handleCardClick(' + g.id + ')">';
+                html += '  <div class="left">';
+                html += '    <div class="cover">' + imgHtml + '</div>';
+                html += '    <div class="info">';
+                html += '      <div class="name">' + escapeHtml(name) + '</div>';
+                html += '      <div class="meta">' + escapeHtml(platform) + '</div>';
+                html += '    </div>';
+                html += '  </div>';
+                html += '  <div class="right">';
+                html += '    <div class="prices">';
+                html += '      <div class="price-buy">购入 ' + buyStr + '</div>';
+                html += '      <div class="price-low" style="color:' + priceColor + '">' + lowStr + '</div>';
+                html += '    </div>';
+                html += '    <div class="check-box ' + (isBought ? 'checked' : '') + '" style="border-color:' + boxBorder + ';background:' + boxBg + '" onclick="togglePurchase(' + g.id + ');event.stopPropagation();"></div>';
+                html += '    <button class="del-btn" onclick="deleteGame(' + g.id + ');event.stopPropagation();">✕</button>';
+                html += '  </div>';
+                html += '</div>';
+            }
+            el.innerHTML = html;
+        }
+
+        function escapeHtml(t) {
+            if (!t) return '';
+            var d = document.createElement('div');
+            d.textContent = t;
+            return d.innerHTML;
+        }
+
+        // ============================================================
+        //  卡片点击：编辑 / 取消编辑
+        // ============================================================
+        function handleCardClick(id) {
+            // 如果当前正在编辑这个卡片 → 取消编辑
+            if (editId === id) {
+                cancelEdit();
+                return;
+            }
+            // 否则进入编辑
+            editGame(id);
+        }
+
+        // ============================================================
+        //  操作函数
+        // ============================================================
+
+        function togglePurchase(id) {
+            for (var i = 0; i < games.length; i++) {
+                if (games[i].id === id) {
+                    games[i].purchased = !games[i].purchased;
+                    break;
+                }
+            }
+            saveData();
+            render();
+        }
+
+        function clearForm() {
+            document.getElementById('inputName').value = '';
+            document.getElementById('inputLow').value = '';
+            document.getElementById('inputBuy').value = '';
+            document.getElementById('inputPlatform').value = '';
+            document.getElementById('inputImage').value = '';
+            document.getElementById('imgPreview').innerHTML = '📷';
+            document.getElementById('inputName').focus();
+        }
+
+        function cancelEdit() {
+            editId = null;
+            document.getElementById('addBtn').textContent = '＋ 添加';
+            document.getElementById('editBadge').classList.remove('show');
+            clearForm();
+        }
+
+        function addGame() {
+            var name = document.getElementById('inputName').value.trim();
+            var low = parseFloat(document.getElementById('inputLow').value);
+            var c = document.getElementById('inputCur').value;
+            var buy = parseFloat(document.getElementById('inputBuy').value) || 0;
+            var platform = document.getElementById('inputPlatform').value.trim();
+            var file = document.getElementById('inputImage');
+
+            if (!name) { alert('请输入游戏名'); return; }
+            if (isNaN(low) || low <= 0) { alert('请输入有效史低价格'); return; }
+
+            var maxId = 0;
+            for (var i = 0; i < games.length; i++) {
+                if (games[i].id > maxId) maxId = games[i].id;
+            }
+
+            var newGame = {
+                id: maxId + 1,
+                name: name,
+                lowPrice: low,
+                cur: c,
+                buyPrice: buy,
+                platform: platform,
+                image: '',
+                purchased: false
+            };
+
+            if (file.files && file.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    newGame.image = e.target.result;
+                    saveGameData(newGame);
+                };
+                reader.readAsDataURL(file.files[0]);
+            } else {
+                saveGameData(newGame);
+            }
+        }
+
+        function saveGameData(newGame) {
+            if (editId !== null) {
+                for (var i = 0; i < games.length; i++) {
+                    if (games[i].id === editId) {
+                        newGame.image = newGame.image || games[i].image || '';
+                        games[i] = newGame;
+                        break;
+                    }
+                }
+            } else {
+                games.push(newGame);
+            }
+            saveData();
+            render();
+            clearForm();
+            if (editId !== null) {
+                editId = null;
+                document.getElementById('addBtn').textContent = '＋ 添加';
+                document.getElementById('editBadge').classList.remove('show');
+            }
+        }
+
+        function editGame(id) {
+            var game = null;
+            for (var i = 0; i < games.length; i++) {
+                if (games[i].id === id) { game = games[i]; break; }
+            }
+            if (!game) return;
+
+            editId = id;
+            document.getElementById('inputName').value = game.name;
+            document.getElementById('inputLow').value = game.lowPrice;
+            document.getElementById('inputCur').value = game.cur;
+            document.getElementById('inputBuy').value = game.buyPrice || '';
+            document.getElementById('inputPlatform').value = game.platform || '';
+            document.getElementById('imgPreview').innerHTML = game.image ? '<img src="' + game.image + '">' : '📷';
+            document.getElementById('addBtn').textContent = '💾 更新';
+            document.getElementById('editBadge').classList.add('show');
+            document.getElementById('inputName').focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function deleteGame(id) {
+            if (!confirm('删除此游戏？')) return;
+            if (editId === id) cancelEdit();
+            var newGames = [];
+            for (var i = 0; i < games.length; i++) {
+                if (games[i].id !== id) newGames.push(games[i]);
+            }
+            games = newGames;
+            saveData();
+            render();
+        }
+
+        // ============================================================
+        //  批量导入
+        // ============================================================
+        function openBatch() {
+            if (editId !== null) cancelEdit();
+            document.getElementById('batchModal').classList.add('show');
+            document.getElementById('batchInput').value = '';
+        }
+
+        function closeBatch() {
+            document.getElementById('batchModal').classList.remove('show');
+        }
+
+        function batchImport() {
+            var text = document.getElementById('batchInput').value.trim();
+            if (!text) { alert('请粘贴数据'); return; }
+
+            var lines = text.split('\n').filter(function(l) { return l.trim(); });
+            var count = 0;
+            var maxId = 0;
+            for (var i = 0; i < games.length; i++) {
+                if (games[i].id > maxId) maxId = games[i].id;
+            }
+
+            for (var i = 0; i < lines.length; i++) {
+                var parts = lines[i].split(',').map(function(s) { return s.trim(); });
+                if (parts.length < 2) continue;
+                var name = parts[0];
+                var low = parseFloat(parts[1]);
+                if (!name || isNaN(low) || low <= 0) continue;
+                var buy = parts[2] ? parseFloat(parts[2]) || 0 : 0;
+                var platform = parts[3] || '';
+                games.push({
+                    id: maxId + count + 1,
+                    name: name,
+                    lowPrice: low,
+                    cur: cur,
+                    buyPrice: buy,
+                    platform: platform,
+                    image: '',
+                    purchased: false
+                });
+                count++;
+            }
+
+            if (count === 0) { alert('没有识别到有效数据'); return; }
+
+            saveData();
+            render();
+            closeBatch();
+            alert('✅ 成功导入 ' + count + ' 款游戏');
+        }
+
+        // ============================================================
+        //  图片预览
+        // ============================================================
+        document.getElementById('inputImage').onchange = function() {
+            var p = document.getElementById('imgPreview');
+            if (this.files && this.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    p.innerHTML = '<img src="' + e.target.result + '">';
+                };
+                reader.readAsDataURL(this.files[0]);
+            } else {
+                p.innerHTML = '📷';
+            }
+        };
+
+        // ============================================================
+        //  键盘快捷键
+        // ============================================================
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                var a = document.activeElement;
+                if (a && ['inputName', 'inputLow', 'inputBuy', 'inputPlatform'].indexOf(a.id) !== -1) {
+                    addGame();
+                }
+            }
+            if (e.key === 'Escape' && editId !== null) {
+                cancelEdit();
+            }
+        });
+
+        // ============================================================
+        //  启动
+        // ============================================================
+        loadData();
+
+        var filterBtns = document.querySelectorAll('.filter-btn.active');
+        for (var i = 0; i < filterBtns.length; i++) filterBtns[i].style.background = color;
+
+        var curBtns = document.querySelectorAll('.cur-btn.active');
+        for (var i = 0; i < curBtns.length; i++) {
+            curBtns[i].style.borderColor = color;
+            curBtns[i].style.color = color;
+            curBtns[i].style.background = color + '20';
+        }
+
+        render();
+    </script>
+</body>
+</html>
